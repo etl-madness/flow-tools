@@ -1,0 +1,54 @@
+.Dd December 29, 2026
+.Dt DB_IMPORTER 1
+.Os
+.Sh NAME
+.Nm db_importer
+.Nd import and export Flow ETL XML artifacts in metadata database tables
+.Sh SYNOPSIS
+.Nm
+.Fl dsn Ar uri
+.Fl table Ar pipeline|options|config
+.Fl name Ar artifact-name
+.Fl file Ar path
+.Op Fl action Ar import|export
+.Op Fl desc Ar description
+.Op Fl encrypted
+.Op Fl key-file Ar path
+.Op Fl version
+.Sh DESCRIPTION
+.Nm
+imports and exports plaintext or AES-256-GCM encrypted
+.Pq Li FLOWENC:v1:
+pipeline, options, and configuration XML artifacts in the Flow ETL Platform
+metadata tables
+.Pq Li flow_pipeline_content , flow_options_content , flow_config_content .
+.Sh OPTIONS
+.Bl -tag -width Ds
+.It Fl dsn Ar uri
+Database connection string (e.g. SQL Server URI).
+.It Fl table Ar target
+Target artifact table:
+.Cm pipeline , options ,
+or
+.Cm config .
+.It Fl name Ar name
+Unique artifact name in the database.
+.It Fl file Ar path
+Input XML file for import, or output file (written with mode 0600) for export.
+.It Fl action Ar action
+Operation to run:
+.Cm import
+(default) or
+.Cm export .
+.It Fl desc Ar text
+Optional description stored with the artifact.
+.It Fl encrypted
+Enable encryption on import or decryption on export.
+.It Fl key-file Ar path
+Path to file containing the encryption/decryption key.
+.It Fl version
+Print version information and exit.
+.El
+.Sh SEE ALSO
+.Xr crypto_tool 1 ,
+.Xr ssis2flow 1

@@ -1,0 +1,63 @@
+.Dd December 29, 2026
+.Dt CRYPTO_TOOL 1
+.Os
+.Sh NAME
+.Nm crypto_tool
+.Nd encrypt, decrypt, sign, verify, and generate keys for Flow ETL artifacts
+.Sh SYNOPSIS
+.Nm
+.Op Fl action Ar encrypt|decrypt|gen-key|sign|verify|gen-keypair|help
+.Op Fl in Ar path
+.Op Fl out Ar path
+.Op Fl key-file Ar path
+.Op Fl secure-key Ar passphrase
+.Op Fl sig-type Ar openssl|pgp|pkcs7
+.Op Fl wrap
+.Op Fl version
+.Sh DESCRIPTION
+.Nm
+is a standalone command-line utility for the Flow ETL Platform supporting
+AES-256-GCM encryption
+.Pq Li FLOWENC:v1: ,
+digital signing and verification
+.Pq Li FLOWSIGNED:v1: , OpenSSL, PKCS#7, OpenPGP ,
+and asymmetric keypair generation.
+.Sh OPTIONS
+.Bl -tag -width Ds
+.It Fl action Ar action
+Operation to perform:
+.Cm encrypt , decrypt , gen-key , sign , verify , gen-keypair ,
+or
+.Cm help .
+.It Fl gen-key
+Shortcut for
+.Fl action Cm gen-key .
+.It Fl in Ar path
+Input file path (or
+.Sq -
+/ empty for stdin).
+.It Fl out Ar path
+Output file path (or
+.Sq -
+/ empty for stdout).
+.It Fl key-file Ar path
+Path to file containing encryption/decryption key or passphrase (preferred over
+.Fl secure-key ) .
+.It Fl secure-key Ar key
+Passphrase for encryption/decryption (falls back to
+.Ev FLOW_SECURE_KEY
+or
+.Ev SECURE_KEY ) .
+.It Fl binary
+Output raw binary ciphertext or signature instead of text-armored format.
+.It Fl sig-type Ar type
+Signature format:
+.Cm openssl , pgp ,
+or
+.Cm pkcs7 .
+.It Fl version
+Print version information and exit.
+.El
+.Sh SEE ALSO
+.Xr db_importer 1 ,
+.Xr ssis2flow 1

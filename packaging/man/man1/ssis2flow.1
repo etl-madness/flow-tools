@@ -1,0 +1,39 @@
+.Dd December 29, 2026
+.Dt SSIS2FLOW 1
+.Os
+.Sh NAME
+.Nm ssis2flow
+.Nd convert Microsoft SSIS (.dtsx) packages to FlowCore XML pipelines
+.Sh SYNOPSIS
+.Nm
+.Cm -version
+.Nm
+.Cm analyze Ar package.dtsx
+.Nm
+.Cm convert Ar package.dtsx
+.Op Fl -out Ar dir
+.Op Fl -include-conn-strings=true|false
+.Sh DESCRIPTION
+.Nm
+parses Microsoft SSIS
+.Pq Pa .dtsx
+packages and converts them into FlowCore-compatible XML pipelines along with
+Markdown and JSON migration reports.
+.Sh COMMANDS
+.Bl -tag -width Ds
+.It Cm -version
+Print version information and exit.
+.It Cm analyze Ar package.dtsx
+Inspect connections, variables, executables, and precedence constraints without
+writing XML output.
+.It Cm convert Ar package.dtsx
+Generate pipeline XML plus
+.Pa .report.md
+and
+.Pa .report.json
+files in the output directory (default
+.Pa ./output ) .
+.El
+.Sh SEE ALSO
+.Xr crypto_tool 1 ,
+.Xr db_importer 1
