@@ -1,0 +1,30 @@
+name: flow-tools
+arch: ${NFPM_ARCH}
+platform: linux
+version: ${VERSION}
+section: utils
+priority: optional
+maintainer: etl-madness <etl-madness@users.noreply.github.com>
+description: |
+  Companion CLI tools for the Flow ETL Platform:
+  ssis2flow, crypto_tool, and db_importer.
+homepage: https://github.com/etl-madness/flow-tools
+license: MIT
+
+contents:
+  - src: ${STAGE_DIR}/usr/local/bin/ssis2flow
+    dst: /usr/local/bin/ssis2flow
+    file_info:
+      mode: 0755
+  - src: ${STAGE_DIR}/usr/local/bin/crypto_tool
+    dst: /usr/local/bin/crypto_tool
+    file_info:
+      mode: 0755
+  - src: ${STAGE_DIR}/usr/local/bin/db_importer
+    dst: /usr/local/bin/db_importer
+    file_info:
+      mode: 0755
+  - src: ${REPO_ROOT}/README.md
+    dst: /usr/local/share/doc/flow-tools/README.md
+    file_info:
+      mode: 0644

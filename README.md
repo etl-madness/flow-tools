@@ -1,6 +1,6 @@
 # flow-tools
 
-Companion command-line tools for the **[Flow ETL Platform](https://github.com/etl-madness/flowcore)** — supporting SSIS migration, cryptographic packaging, and metadata database management across **FlowCore**, **Flow**, **Flow-CLI**, **Flow-API**, **Flow-Insights**, and **Flow-UI**.
+Companion command-line tools for the [**Flow ETL Platform**](https://github.com/etl-madness/flowcore) — supporting SSIS migration, cryptographic packaging, and metadata database management across **FlowCore**, **Flow**, **Flow-CLI**, **Flow-API**, **Flow-Insights**, and **Flow-UI**.
 
 All tools live under `cmd/` in this monorepo and compile as standalone cross-platform Go binaries.
 
@@ -20,11 +20,11 @@ All tools live under `cmd/` in this monorepo and compile as standalone cross-pla
 
 ### Ecosystem References & Parity
 
-- **Pipeline Schema (`ssis2flow`):** Generated XML targets [`xsd/pipeline.xsd`](https://github.com/etl-madness/flowcore/blob/main/xsd/pipeline.xsd) in `flowcore` and executes directly in `Flow`, `Flow-CLI`, `Flow-API`, and `Flow-UI`.
-- **Security & Envelope Formats (`crypto_tool`):** Matches the `Verify -> Decrypt -> Parse -> Execute` lifecycle in [`pkg/flowcrypto/`](https://github.com/etl-madness/flow/blob/main/pkg/flowcrypto) (`FLOWENC:v1:` AES-256-GCM encryption and `FLOWSIGNED:v1:` / OpenSSL / PKCS#7 / OpenPGP signatures), which is also exposed over REST by `Flow-API` (`/api/v1/crypto/*`) and interactively in `Flow-UI`.
-- **Shared Metadata Tables (`db_importer`):** Reads/writes the same `flow_pipeline_content`, `flow_options_content`, and `flow_config_content` tables used by `Flow`, `Flow-CLI`, `Flow-API`, and `Flow-UI` (with `dbo.` schema prefix by default on SQL Server and PostgreSQL).
-- **Database URI Execution:** Artifacts imported by `db_importer` can be executed directly with `Flow-CLI` using `sql://` URIs, or managed and triggered via `Flow-API` and `Flow-UI`.
-- **Configuration & Options Override Order:** `Base Pipeline XML -> -options XML -> -config XML -> CLI -vars` (validated against [`xsd/options.xsd`](https://github.com/etl-madness/flow-cli/blob/main/xsd/options.xsd)).
+* **Pipeline Schema (`ssis2flow`):** Generated XML targets [`xsd/pipeline.xsd`](https://github.com/etl-madness/flowcore/blob/main/xsd/pipeline.xsd) in `flowcore` and executes directly in `Flow`, `Flow-CLI`, `Flow-API`, and `Flow-UI`.
+* **Security & Envelope Formats (`crypto_tool`):** Matches the `Verify -> Decrypt -> Parse -> Execute` lifecycle in [`pkg/flowcrypto/`](https://github.com/etl-madness/flow/blob/main/pkg/flowcrypto) (`FLOWENC:v1:` AES-256-GCM encryption and `FLOWSIGNED:v1:` / OpenSSL / PKCS#7 / OpenPGP signatures), which is also exposed over REST by `Flow-API` (`/api/v1/crypto/*`) and interactively in `Flow-UI`.
+* **Shared Metadata Tables (`db_importer`):** Reads/writes the same `flow_pipeline_content`, `flow_options_content`, and `flow_config_content` tables used by `Flow`, `Flow-CLI`, `Flow-API`, and `Flow-UI` (with `dbo.` schema prefix by default on SQL Server and PostgreSQL).
+* **Database URI Execution:** Artifacts imported by `db_importer` can be executed directly with `Flow-CLI` using `sql://` URIs, or managed and triggered via `Flow-API` and `Flow-UI`.
+* **Configuration & Options Override Order:** `Base Pipeline XML -> -options XML -> -config XML -> CLI -vars` (validated against [`xsd/options.xsd`](https://github.com/etl-madness/flow-cli/blob/main/xsd/options.xsd)).
 
 ## Tools Overview
 
@@ -54,6 +54,15 @@ flow-tools/
 ├── pkg/
 │   ├── flowxml/            # Shared flowcore XML model & serializer (xsd/pipeline.xsd)
 │   └── report/             # Shared Markdown/JSON migration diagnostics report
+├── packaging/              # Cross-platform OS packaging (FreeBSD, Windows, Linux, OpenBSD, macOS)
+│   ├── arch/               # Arch Linux PKGBUILD template
+│   ├── freebsd/            # FreeBSD pkg(8) +MANIFEST template
+│   ├── macos/              # macOS Distribution.xml template
+│   ├── openbsd/            # OpenBSD DESCR & PLIST templates
+│   ├── rpm/                # RPM spec file
+│   ├── windows/            # WiX Toolset v4 MSI definition (flow-tools.wxs)
+│   ├── nfpm.yaml           # Debian/Ubuntu (.deb) & RHEL/Fedora (.rpm) config
+│   └── scripts/            # Per-OS build scripts, common.sh, and build-all.sh
 ├── build.ps1               # Windows build script (supports db_importer overrides)
 ├── build.sh                # Linux/macOS/FreeBSD build script (supports db_importer overrides)
 └── .github/workflows/ci.yml
@@ -122,7 +131,63 @@ Run the test suite with coverage:
 go test -v -cover ./...
 ```
 
----
+## Packaging
+
+Cross-platform packaging is modeled after `flow-cli/packaging/` and lives under `packaging/`. All scripts cross-compile `ssis2flow`, `crypto_tool`, and `db_importer` with `CGO_ENABLED=0` and `-ldflags "-s -w"`, and support the same `db_importer` schema/table build-time overrides.
+
+### Supported Targets
+
+| OS / Format | Manifest / Template | Build Script | Fallback (if packager missing) |
+| :--- | :--- | :--- | :--- |
+| **FreeBSD** (`.pkg`) | `packaging/freebsd/+MANIFEST.tmpl` | `packaging/scripts/build-freebsd-pkg.sh` | `.tar.gz` (if `pkg` missing) |
+| **Windows** (`.zip` / `.msi`) | `packaging/windows/flow-tools.wxs` | `packaging/scripts/Build-Windows.ps1` | `.zip` only (if `wix` missing) |
+| **Debian / Ubuntu** (`.deb`) | `packaging/nfpm.yaml` | `packaging/scripts/build-deb.sh` | `.tar.gz` (if `nfpm` missing) |
+| **RHEL / Fedora** (`.rpm`) | `packaging/nfpm.yaml`, `packaging/rpm/flow-tools.spec` | `packaging/scripts/build-rpm.sh` | `.tar.gz` (if `nfpm` missing) |
+| **Arch Linux** (`.pkg.tar.zst`) | `packaging/arch/PKGBUILD.tmpl` | `packaging/scripts/build-arch.sh` | `.tar.gz` (if `makepkg` missing) |
+| **OpenBSD** (`.tgz`) | `packaging/openbsd/DESCR`, `packaging/openbsd/PLIST.tmpl` | `packaging/scripts/build-openbsd-pkg.sh` | `.tar.gz` (if `pkg_create` missing) |
+| **macOS** (`.pkg`) | `packaging/macos/Distribution.xml.tmpl` | `packaging/scripts/build-macos-pkg.sh` | `.tar.gz` (if `pkgbuild`/`productbuild` missing) |
+
+### Building All Unix Packages
+
+```bash
+# Default (version 1.0.0, amd64, dbo.* tables)
+./packaging/scripts/build-all.sh
+
+# Custom version, arch, and db_importer overrides
+VERSION=1.0.0 ARCH=amd64 SCHEMA=etl PIPELINE_TABLE=my_pipelines ./packaging/scripts/build-all.sh
+```
+
+### Building an Individual Target
+
+```bash
+# FreeBSD
+VERSION=1.0.0 ARCH=amd64 ABI=FreeBSD:14:amd64 ./packaging/scripts/build-freebsd-pkg.sh
+
+# OpenBSD
+VERSION=1.0.0 ARCH=amd64 ./packaging/scripts/build-openbsd-pkg.sh
+
+# Debian / Ubuntu (.deb) & RHEL / Fedora (.rpm)
+VERSION=1.0.0 ARCH=amd64 ./packaging/scripts/build-deb.sh
+VERSION=1.0.0 ARCH=amd64 ./packaging/scripts/build-rpm.sh
+
+# Arch Linux
+VERSION=1.0.0 ARCH=amd64 ./packaging/scripts/build-arch.sh
+
+# macOS
+VERSION=1.0.0 ARCH=arm64 ./packaging/scripts/build-macos-pkg.sh
+```
+
+### Building Windows Packages (`.zip` & `.msi`)
+
+```powershell
+# Default (amd64, dbo.* tables)
+.\packaging\scripts\Build-Windows.ps1
+
+# Custom version, arch, and db_importer overrides
+.\packaging\scripts\Build-Windows.ps1 -Version 1.0.0 -Arch amd64 -Schema etl -PipelineTable my_pipelines
+```
+
+Outputs are written to `dist/<os>/` (e.g., `dist/freebsd/`, `dist/windows/`, `dist/linux/`).
 
 ## 1. `ssis2flow` — SSIS to Flowcore Converter
 
@@ -146,12 +211,10 @@ go run ./cmd/ssis2flow convert path/to/package.dtsx --out ./output --include-con
 
 ### What It Handles
 
-- **Connection Managers:** Resolves both `DTSID` GUIDs and `refId` paths to defined `<database>` names, and translates dynamic `PropertyExpression` variables (`@[User::Var]` → `{{User_Var}}`).
-- **Control Flow Ordering:** Topologically sorts executables using `PrecedenceConstraints`.
-- **Execute SQL Tasks & Sequence Containers:** Maps to `<sql>` and `<group>` nodes.
-- **Data Flow Tasks:** Converts simple `OLEDBSource` → `OLEDBDestination` copies directly to `<sql_bulk>`; stubs complex Data Flows, Script Tasks, and unknown tasks as failing `<script>` placeholders flagged for manual review.
-
----
+* **Connection Managers:** Resolves both `DTSID` GUIDs and `refId` paths to defined `<database>` names, and translates dynamic `PropertyExpression` variables (`@[User::Var]` → `{{User_Var}}`).
+* **Control Flow Ordering:** Topologically sorts executables using `PrecedenceConstraints`.
+* **Execute SQL Tasks & Sequence Containers:** Maps to `<sql>` and `<group>` nodes.
+* **Data Flow Tasks:** Converts simple `OLEDBSource` → `OLEDBDestination` copies directly to `<sql_bulk>`; stubs complex Data Flows, Script Tasks, and unknown tasks as failing `<script>` placeholders flagged for manual review.
 
 ## 2. `crypto_tool` — Encryption, Signing & Key Management
 
@@ -184,8 +247,6 @@ crypto_tool -action verify -in scripts.xml -signature scripts.xml.sig -public-ke
 2. `-secure-key` / `-key` CLI flag *(emits a warning to `stderr`)*
 3. `FLOW_SECURE_KEY` environment variable
 4. `SECURE_KEY` environment variable
-
----
 
 ## 3. `db_importer` — SQL Server Pipeline Importer/Exporter
 

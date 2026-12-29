@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+  <title>Flow Tools __VERSION__</title>
+  <options customize="never" require-scripts="false"/>
+  <choices-outline>
+    <line choice="default">
+      <line choice="com.etl-madness.flow-tools"/>
+    </line>
+  </choices-outline>
+  <choice id="default"/>
+  <choice id="com.etl-madness.flow-tools" visible="false">
+    <pkg-ref id="com.etl-madness.flow-tools"/>
+  </choice>
+  <pkg-ref id="com.etl-madness.flow-tools" version="__VERSION__" onConclusion="none">flow-tools-component.pkg</pkg-ref>
+</installer-gui-script>

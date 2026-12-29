@@ -1,0 +1,4 @@
+Companion CLI tools for the Flow ETL Platform:
+  - ssis2flow: Convert SSIS (.dtsx) packages to FlowCore XML pipelines
+  - crypto_tool: Encryption (FLOWENC:v1:), signing (FLOWSIGNED:v1:/OpenSSL/PKCS7/PGP), and keypair generation
+  - db_importer: Import/export pipeline, options, and config XML in Flow metadata tables

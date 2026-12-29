@@ -1,0 +1,13 @@
+pkgname=flow-tools
+pkgver=__VERSION__
+pkgrel=1
+pkgdesc='Companion CLI tools for the Flow ETL Platform (ssis2flow, crypto_tool, db_importer)'
+arch=('x86_64' 'aarch64')
+url='https://github.com/etl-madness/flow-tools'
+license=('MIT')
+
+package() {
+  install -Dm755 "${srcdir}/ssis2flow" "${pkgdir}/usr/local/bin/ssis2flow"
+  install -Dm755 "${srcdir}/crypto_tool" "${pkgdir}/usr/local/bin/crypto_tool"
+  install -Dm755 "${srcdir}/db_importer" "${pkgdir}/usr/local/bin/db_importer"
+}
