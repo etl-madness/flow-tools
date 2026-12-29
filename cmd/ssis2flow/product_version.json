@@ -1,0 +1,5 @@
+{
+  "version": "v1.0.0",
+  "title": "Flow SSIS Conversion command line",
+  "description": "Flow ETL Ecosystem (SSIS Conversion CLI) built with github.com/etl-madness/flowcore v1.6.1"
+}
