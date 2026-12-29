@@ -20,6 +20,7 @@
 go.work
 go.work.sum
 *.js
+*.pkg
 output/*
 # IDEs / Editors
 .vscode/
