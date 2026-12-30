@@ -1,33 +1,51 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="Flow Tools"
+  <?ifndef InstallScope ?>
+    <?define InstallScope = "perMachine" ?>
+  <?endif?>
+
+  <?if $(var.InstallScope) = "perUser" ?>
+    <?define BaseDir = "LocalAppDataFolder" ?>
+    <?define SystemEnv = "no" ?>
+    <?define UpgradeGuid = "B7C8D9E0-1234-4F56-9A7B-8C9D0E1F2A3C" ?>
+    <?define PkgName = "Flow Tools (User)" ?>
+  <?else?>
+    <?define BaseDir = "ProgramFiles64Folder" ?>
+    <?define SystemEnv = "yes" ?>
+    <?define UpgradeGuid = "B7C8D9E0-1234-4F56-9A7B-8C9D0E1F2A3B" ?>
+    <?define PkgName = "Flow Tools" ?>
+  <?endif?>
+
+  <Package Name="$(var.PkgName)"
            Manufacturer="ETL Madness"
            Version="$(var.Version)"
-           UpgradeCode="B7C8D9E0-1234-4F56-9A7B-8C9D0E1F2A3B"
-           Scope="perMachine">
+           UpgradeCode="$(var.UpgradeGuid)"
+           Scope="$(var.InstallScope)">
     <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
-    <StandardDirectory Id="ProgramFiles64Folder">
-      <Directory Id="INSTALLFOLDER" Name="FlowTools">
-        <Component Id="Ssis2FlowExe" Guid="11111111-2222-4333-8444-555555555501">
-          <File Id="Ssis2FlowFile" Source="$(var.StageDir)\ssis2flow.exe" KeyPath="yes" />
-        </Component>
-        <Component Id="CryptoToolExe" Guid="11111111-2222-4333-8444-555555555502">
-          <File Id="CryptoToolFile" Source="$(var.StageDir)\crypto_tool.exe" KeyPath="yes" />
-        </Component>
-        <Component Id="DbImporterExe" Guid="11111111-2222-4333-8444-555555555503">
-          <File Id="DbImporterFile" Source="$(var.StageDir)\db_importer.exe" KeyPath="yes" />
-        </Component>
-        <Component Id="PathEnvVar" Guid="11111111-2222-4333-8444-555555555504">
-          <Environment Id="PATH"
-                       Name="PATH"
-                       Value="[INSTALLFOLDER]"
-                       Permanent="no"
-                       Part="last"
-                       Action="set"
-                       System="yes" />
-        </Component>
+    <StandardDirectory Id="$(var.BaseDir)">
+      <Directory Id="VENDORFOLDER" Name="ETL Madness">
+        <Directory Id="INSTALLFOLDER" Name="Flow Tools">
+          <Component Id="Ssis2FlowExe" Guid="11111111-2222-4333-8444-555555555501">
+            <File Id="Ssis2FlowFile" Source="$(var.StageDir)\ssis2flow.exe" KeyPath="yes" />
+          </Component>
+          <Component Id="CryptoToolExe" Guid="11111111-2222-4333-8444-555555555502">
+            <File Id="CryptoToolFile" Source="$(var.StageDir)\crypto_tool.exe" KeyPath="yes" />
+          </Component>
+          <Component Id="DbImporterExe" Guid="11111111-2222-4333-8444-555555555503">
+            <File Id="DbImporterFile" Source="$(var.StageDir)\db_importer.exe" KeyPath="yes" />
+          </Component>
+          <Component Id="PathEnvVar" Guid="11111111-2222-4333-8444-555555555504">
+            <Environment Id="PATH"
+                         Name="PATH"
+                         Value="[INSTALLFOLDER]"
+                         Permanent="no"
+                         Part="last"
+                         Action="set"
+                         System="$(var.SystemEnv)" />
+          </Component>
+        </Directory>
       </Directory>
     </StandardDirectory>
 
